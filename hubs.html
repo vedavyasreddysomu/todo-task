@@ -1,0 +1,172 @@
+<!doctype html>
+<html>
+
+<head>
+    <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover'>
+    <title>Agro AI • Hubs</title>
+    <script src='https://cdn.tailwindcss.com'></script>
+    <script src='https://unpkg.com/lucide@latest'></script>
+    <script src='https://unpkg.com/@vapi-ai/web@latest/dist/vapi.bundle.js'></script>
+    <link rel='preconnect' href='https://fonts.googleapis.com'>
+    <link rel='preconnect' href='https://fonts.gstatic.com' crossorigin>
+    <link href='https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap'
+        rel='stylesheet'>
+    <link rel='stylesheet' href='app.css'>
+</head>
+
+<body>
+    <main class='phone-shell'>
+        <section class='page flex flex-col p-4 gap-4 no-scrollbar'>
+            <div
+                class='glass p-4 text-center border border-emerald-500/20 shadow-[0_4px_20px_rgba(16,185,129,0.1)] flex-shrink-0 rounded-2xl relative overflow-hidden'>
+                <div
+                    class='absolute inset-0 bg-gradient-to-r from-emerald-900/40 via-transparent to-emerald-900/40 opacity-50'>
+                </div>
+                <h2 class='font-bold text-lg text-emerald-400 flex items-center justify-center gap-2 relative z-10'>
+                    <i data-lucide='map-pin' class='w-5 h-5'></i> <span id='liveLocation'>Locating...</span>
+                </h2>
+                <p class='text-[11px] uppercase tracking-widest text-slate-400 mt-1 font-bold relative z-10'>Your GPS
+                    Radar is Active</p>
+            </div>
+
+            <div class='glass card flex-1 relative overflow-hidden w-full border border-slate-700/50 shadow-inner rounded-2xl min-h-[40vh]'
+                id='mapContainer'>
+                <div class='absolute inset-0 flex flex-col pb-10 items-center justify-center bg-slate-900 transition-opacity duration-500 z-20'
+                    id='mapLoader'>
+                    <span
+                        class='spinner w-8 h-8 border-[3px] border-emerald-400 border-t-transparent rounded-full animate-spin mb-4 mt-8'></span>
+                    <p class='text-sm text-emerald-200 font-semibold tracking-wide'>Connecting to Satellite...</p>
+                </div>
+                <iframe id='gmapIframe' class='absolute inset-0 w-full h-full border-0 z-10' allowfullscreen
+                    loading='lazy' referrerpolicy='no-referrer-when-downgrade'></iframe>
+            </div>
+
+            <div class='flex-shrink-0 mt-2 flex flex-col h-[40%]'>
+                <div class='flex justify-between items-end mb-3 px-1'>
+                    <h3 class='font-black text-[15px] tracking-wide text-f1f5f9 drop-shadow-md'>Nearby Locations</h3>
+                    <span
+                        class='text-[10px] text-emerald-400 font-bold tracking-widest uppercase bg-emerald-500/10 px-2 py-1 rounded-md border border-emerald-500/20'>Radar
+                        Active</span>
+                </div>
+                <div id='list' class='space-y-3 overflow-y-auto no-scrollbar pb-6 flex-1'>
+                    <!-- Cards injected here -->
+                </div>
+            </div>
+        </section>
+        <nav class='navbar'>
+            <div class='glass nav-inner'>
+                <a class='nav-btn' href='https://veda.infinityfree.me/te/eco'><i data-lucide='house'></i>
+                    <div>Home</div>
+                </a><a class='nav-btn' href='roadmap.html'><i data-lucide='route'></i>
+                    <div>Plan</div>
+                </a><a class='nav-btn' href='scan.html'><i data-lucide='camera'></i>
+                    <div>Scan</div>
+                </a><a class='nav-btn' href='hubs.html'><i data-lucide='map'></i>
+                    <div>Hubs</div>
+                </a><a class='nav-btn' href='voice.html'><i data-lucide='mic'></i>
+                    <div>Voice</div>
+                </a><a class='nav-btn' href='settings.html'><i data-lucide='settings'></i>
+                    <div>Settings</div>
+                </a>
+            </div>
+        </nav>
+    </main>
+    <script src='app.js'></script>
+    <script>
+        KS.bindNav();
+        const iframeEl = document.getElementById('gmapIframe');
+        const loaderEl = document.getElementById('mapLoader');
+        const locEl = document.getElementById('liveLocation');
+        const listEl = document.getElementById('list');
+
+        const dist = (a, b, c, d) => { const R = 6371, t = v => v * Math.PI / 180, dl = t(c - a), dn = t(d - b), x = Math.sin(dl / 2) ** 2 + Math.cos(t(a)) * Math.cos(t(c)) * Math.sin(dn / 2) ** 2; return 2 * R * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x)); };
+        const mapDir = (a, b, c, d) => `https://www.google.com/maps/dir/?api=1&origin=${a},${b}&destination=${c},${d}&travelmode=driving`;
+        async function rev(lat, lon) { try { const d = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}`).then(r => r.json()); return d?.address?.city || d?.address?.town || d?.address?.village || d?.address?.county || d?.display_name?.split(',')[0] } catch { return 'Local Area' } }
+
+        async function fetchHubData(lat, lon) {
+            const cacheKey = `ks_hubs_${lat.toFixed(2)}_${lon.toFixed(2)}_v3`;
+            const cached = sessionStorage.getItem(cacheKey);
+            if (cached) return JSON.parse(cached);
+
+            const regex = "Krishi|KVK|ICAR|Agri|Seed|Fertilizer|Pesticide|Farm|Lab|Test|Diagnostic|Soil|Research";
+            const q = `[out:json][timeout:25];(node(around:150000,${lat},${lon})[name~"${regex}",i];way(around:150000,${lat},${lon})[name~"${regex}",i];node(around:150000,${lat},${lon})["amenity"="research_institute"];node(around:150000,${lat},${lon})["amenity"="laboratory"];node(around:150000,${lat},${lon})["shop"="agrochemical"];);out center 35;`;
+            let d;
+            try { d = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: q }).then(r => r.json()); } catch (e) { return []; }
+            const results = d.elements.map(e => ({ name: e.tags?.name, lat: e.lat || e.center?.lat, lon: e.lon || e.center?.lon, type: e.tags?.shop || e.tags?.amenity || 'Agri Center' })).filter(p => p.name && p.lat && p.lon).slice(0, 30);
+
+            sessionStorage.setItem(cacheKey, JSON.stringify(results));
+            return results;
+        }
+
+        // Global function to center the iframe map when card is clicked
+        window.centerMapOn = (lat, lon, name) => {
+            const embedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(name)}+near+${lat},${lon}&z=15&output=embed`;
+            loaderEl.style.display = 'flex';
+            loaderEl.style.opacity = '1';
+            iframeEl.src = embedUrl;
+        };
+
+        navigator.geolocation.getCurrentPosition(async p => {
+            const { latitude: lat, longitude: lon } = p.coords;
+
+            // Set Header Location
+            locEl.textContent = await rev(lat, lon);
+
+            // Load Initial Google Map Embed
+            const query = "agricultural fertilizer pesticide seed store or soil testing lab";
+            const searchParam = `${encodeURIComponent(query)}+near+${lat},${lon}`;
+            iframeEl.onload = () => {
+                loaderEl.style.opacity = '0';
+                setTimeout(() => loaderEl.style.display = 'none', 500);
+            };
+            iframeEl.src = `https://maps.google.com/maps?q=${searchParam}&z=11&output=embed`;
+
+            // Load Extract Dashboard List
+            if (listEl) {
+                listEl.innerHTML = `<div class='glass card p-4 w-full text-center opacity-70 flex items-center justify-center gap-2 text-sm'><span class="spinner w-4 h-4 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin inline-block"></span> Extracting massive regional database (150km radius)...</div>`;
+                try {
+                    const data = await fetchHubData(lat, lon);
+
+                    listEl.innerHTML = data.map(s => {
+                        const km = dist(lat, lon, s.lat, s.lon).toFixed(1);
+                        const dUrl = mapDir(lat, lon, s.lat, s.lon);
+                        const isTestCenter = /lab|test|research/i.test(s.name) || /lab/i.test(s.type);
+
+                        const typeLabel = isTestCenter
+                            ? `<span class='text-violet-300 text-[10px] uppercase tracking-wider font-bold bg-violet-500/10 px-1.5 py-0.5 rounded'>🧪 Testing Center</span>`
+                            : `<span class='text-emerald-300 text-[10px] uppercase tracking-wider font-bold bg-emerald-500/10 px-1.5 py-0.5 rounded'>🛒 Supply Store</span>`;
+
+                        return `
+            <div onclick='window.centerMapOn(${s.lat}, ${s.lon}, "${s.name}")' class='glass card p-4 group cursor-pointer transition-all duration-300 hover:bg-slate-800 hover:border-emerald-500/50 hover:shadow-[0_0_15px_rgba(16,185,129,0.1)] active:scale-[0.98]'>
+              <div class='flex gap-3 items-center'>
+                 <div class='flex-1 pr-2'>
+                    <h4 class='font-bold text-[14px] text-f1f5f9 leading-tight mb-1'>${s.name}</h4>
+                    <div class='flex items-center gap-2 mt-2'>
+                       ${typeLabel}
+                       <span class='text-[11px] font-semibold text-slate-300 flex items-center gap-1'><i data-lucide='ruler' class='w-3 h-3 opacity-50'></i> ${km} km</span>
+                    </div>
+                 </div>
+                 <!-- Navigation Button -->
+                 <a href='${dUrl}' target='_blank' onclick='event.stopPropagation()' class='flex-shrink-0 w-12 h-12 rounded-full bg-slate-900 border border-emerald-500/30 flex items-center justify-center text-emerald-400 transition-all hover:bg-emerald-500 hover:text-white hover:border-emerald-400 hover:shadow-[0_0_10px_rgba(16,185,129,0.5)]'>
+                    <i data-lucide='navigation' class='w-5 h-5'></i>
+                 </a>
+              </div>
+            </div>`;
+                    }).join('') || "<div class='glass card p-4 text-center text-slate-300 text-sm'>No extracted records found within 50km. Rely fully on the Google Map above.</div>";
+                    lucide.createIcons();
+                } catch (e) {
+                    listEl.innerHTML = `<div class='glass card p-3 text-sm text-red-400 text-center'>Extraction failed. Use the map above.</div>`;
+                }
+            }
+
+        }, () => {
+            loaderEl.innerHTML = "<div class='text-rose-400 text-sm font-bold p-4 text-center flex flex-col items-center gap-2 mt-8'><i data-lucide='map-pin-off' class='w-8 h-8'></i> GPS Access Denied.<br>Please enable location services.</div>";
+            lucide.createIcons();
+        }, { enableHighAccuracy: true });
+
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>

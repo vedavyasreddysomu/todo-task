@@ -1,0 +1,300 @@
+:root {
+    color-scheme: dark;
+}
+
+* {
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    margin: 0;
+    min-height: 100dvh;
+    background: radial-gradient(circle at 50% 10%, #064e3b 0%, #020617 60%);
+    color: #f1f5f9;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.phone-shell {
+    height: 100dvh;
+    max-width: 430px;
+    margin: 0 auto;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 0 50px rgba(0, 0, 0, 0.5);
+    background: #020617;
+}
+
+.page {
+    height: calc(100dvh - 84px);
+    overflow-y: auto;
+    padding: 16px;
+    scrollbar-width: none;
+}
+
+.page::-webkit-scrollbar {
+    display: none;
+}
+
+.glass {
+    background: rgba(15, 23, 42, 0.4);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.card {
+    border-radius: 20px;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+}
+
+.card:active {
+    transform: scale(0.97);
+}
+
+.navbar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 12px 16px;
+    background: linear-gradient(to top, #020617 80%, transparent);
+    pointer-events: none;
+}
+
+.nav-inner {
+    pointer-events: auto;
+    border-radius: 24px;
+    padding: 8px;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 4px;
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.nav-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px;
+    padding: 8px 4px;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 600;
+    color: #64748b;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.nav-btn i {
+    margin-bottom: 4px;
+    transition: transform 0.2s ease;
+}
+
+.nav-btn.active,
+.nav-btn:hover {
+    background: rgba(16, 185, 129, 0.15);
+    color: #10b981;
+}
+
+.nav-btn.active i {
+    transform: translateY(-2px);
+}
+
+.input {
+    width: 100%;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(0, 0, 0, 0.2);
+    color: #f8fafc;
+    padding: 14px 16px;
+    outline: none;
+    transition: border-color 0.2s ease;
+    font-size: 14px;
+}
+
+.input:focus {
+    border-color: #10b981;
+    background: rgba(0, 0, 0, 0.4);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #ffffff;
+    font-weight: 700;
+    border-radius: 14px;
+    padding: 14px;
+    border: none;
+    outline: none;
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, background 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 15px;
+}
+
+.btn-primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+    background: linear-gradient(135deg, #34d399, #10b981);
+}
+
+.btn-primary:active:not(:disabled) {
+    transform: scale(0.97);
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.2);
+}
+
+.btn-primary:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.btn-secondary {
+    background: rgba(255, 255, 255, 0.05);
+    color: #f1f5f9;
+    font-weight: 600;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    padding: 14px;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 15px;
+}
+
+.btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.15);
+    transform: translateY(-2px);
+}
+
+.btn-secondary:active {
+    background: rgba(255, 255, 255, 0.1);
+    transform: scale(0.97);
+}
+
+/* Map popups dark theme override */
+#realMap .leaflet-control-zoom a {
+    background: #0f172a !important;
+    color: #e2e8f0 !important;
+    border-color: #334155 !important;
+}
+
+#realMap .leaflet-popup-content-wrapper,
+#realMap .leaflet-popup-tip {
+    background: #0f172a !important;
+    color: #e2e8f0 !important;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+@keyframes loaderspin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.spinner {
+    animation: loaderspin 1s linear infinite;
+}
+
+/* Chat Entry Animation */
+#chatWindow>div {
+    animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    opacity: 0;
+    transform: translateY(10px);
+}
+
+@keyframes slideIn {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Premium Solution Cards */
+.solution-card {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.solution-card:hover {
+    transform: scale(1.02);
+}
+
+/* Leafy Entrance Animations */
+.leafy-enter {
+    animation: leafyDrop 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    opacity: 0;
+    transform: translateY(-40px) rotate(-15deg) scale(0.9);
+}
+
+@keyframes leafyDrop {
+    0% {
+        opacity: 0;
+        transform: translateY(-40px) rotate(-15deg) scale(0.9);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0) rotate(0deg) scale(1);
+    }
+}
+
+.floating-leaf {
+    position: absolute;
+    pointer-events: none;
+    animation: leafSway 4s ease-in-out infinite alternate;
+    opacity: 0.15;
+}
+
+@keyframes leafSway {
+    from {
+        transform: translateY(0) rotate(-10deg);
+    }
+
+    to {
+        transform: translateY(15px) rotate(10deg);
+    }
+}
+
+/* Custom Leaflet Map Pin Adjustments */
+.leaflet-container {
+    background: transparent !important;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.custom-div-icon {
+    background: transparent !important;
+    border: none !important;
+}
+
+/* Google Translate Overrides */
+.VIpgJd-ZVi9od-ORHb-OEVmcd {
+    display: none !important;
+}
+
+.goog-te-banner-frame {
+    display: none !important;
+}
+
+body {
+    top: 0px !important;
+}
+
+#google_translate_element {
+    display: none !important;
+}

@@ -1,0 +1,322 @@
+<!doctype html>
+<html>
+
+<head>
+    <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover'>
+    <title>Agro AI • Roadmap</title>
+    <script src='https://cdn.tailwindcss.com'></script>
+    <script src='https://unpkg.com/lucide@latest'></script>
+    <link rel='preconnect' href='https://fonts.googleapis.com'>
+    <link rel='preconnect' href='https://fonts.gstatic.com' crossorigin>
+    <link href='https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap'
+        rel='stylesheet'>
+    <link rel='stylesheet' href='app.css'>
+</head>
+
+<body>
+    <main class='phone-shell'>
+        <header class='text-center p-6 pb-2 pt-10 sticky top-0 z-20'>
+            <h1
+                class='text-3xl font-black text-transparent bg-clip-text bg-gradient-to-br from-emerald-300 to-emerald-500 tracking-tight'>
+                AI Roadmap</h1>
+            <p class='text-sm text-emerald-100/70 mt-1 font-medium'>Generate your farming strategy</p>
+        </header>
+
+        <section class='page no-scrollbar space-y-4 px-4 pb-24 flex flex-col items-center justify-start leafy-enter'>
+
+            <!-- Decorative Elements -->
+            <i data-lucide='leaf'
+                class='absolute text-emerald-500 w-16 h-16 top-10 -left-6 z-0 opacity-10 blur-sm pointer-events-none'></i>
+            <i data-lucide='leaf'
+                class='absolute text-emerald-300 w-12 h-12 top-40 -right-4 z-0 opacity-10 blur-sm pointer-events-none'></i>
+
+            <!-- Input Form -->
+            <div id='roadmapForm' class="w-full flex flex-col gap-4 relative z-10 transition-all duration-300">
+                <div class="card glass p-5 w-full">
+                    <label class="text-sm font-bold text-white mb-2 block">1. Soil Quality</label>
+                    <div class="flex gap-2 mb-3">
+                        <select id="soilType" class="input flex-1 !py-3">
+                            <option value="Loamy">Loamy</option>
+                            <option value="Clay">Clay</option>
+                            <option value="Sandy">Sandy</option>
+                            <option value="Silt">Silt</option>
+                            <option value="Red">Red Soil</option>
+                            <option value="Black">Black Soil</option>
+                        </select>
+                        <button id="uploadSoilBtn"
+                            class="bg-emerald-500/20 text-emerald-300 p-3 rounded-xl hover:bg-emerald-500/30 transition-all"
+                            title="Upload Photo">
+                            <i data-lucide="camera" class="w-5 h-5"></i>
+                        </button>
+                        <input id='soilFile' type='file' accept='image/*' class='hidden'>
+                    </div>
+                    <p id="soilFileName" class="text-xs text-emerald-400 hidden mb-3"><i data-lucide="check-circle"
+                            class="w-3 h-3 inline"></i> Photo attached</p>
+
+                    <label class="text-sm font-bold text-white mb-2 block mt-4">2. Previous Crop History</label>
+                    <input id='prevCrop' type='text' class='input mb-4 !py-3'
+                        placeholder='e.g., Wheat, Cotton (Leave blank if none)'>
+
+                    <label class="text-sm font-bold text-white mb-2 block">3. Planned Crop (Next)</label>
+                    <input id='nextCrop' type='text' class='input !py-3' placeholder='e.g., Sugarcane, Rice'>
+                </div>
+
+                <button id='generateBtn'
+                    class='btn-primary w-full text-lg !py-4 shadow-[0_4px_20px_rgba(16,185,129,0.3)]'>
+                    <i data-lucide='wand-2' class='w-5 h-5 mr-2'></i> Generate AI Strategy
+                </button>
+            </div>
+
+            <!-- Loading State -->
+            <div id='loadingState' class="hidden w-full flex-col items-center justify-center py-10 gap-4 relative z-10">
+                <div class="w-16 h-16 rounded-full border-4 border-slate-800 border-t-emerald-500 animate-spin"></div>
+                <h3 class="text-lg font-bold text-white animate-pulse">Agro AI is thinking...</h3>
+                <p class="text-xs text-slate-400 text-center max-w-[250px]">Analyzing local market trends, Indian Rupee
+                    estimators, and optimal variants.</p>
+            </div>
+
+            <!-- Results Output -->
+            <div id='resultsArea'
+                class="hidden w-full flex flex-col gap-6 relative z-10 transition-all duration-500 opacity-0 translate-y-4">
+
+                <div class="card glass p-6 w-full relative overflow-hidden">
+                    <div class="absolute -right-4 -top-4 w-24 h-24 bg-emerald-500/20 rounded-full blur-2xl"></div>
+
+                    <div class="mb-5 pb-5 border-b border-white/10 flex flex-col justify-center items-center relative">
+                        <!-- Speak Out Button -->
+                        <button id="speakBtn"
+                            class="absolute top-0 right-0 p-2 rounded-full bg-slate-800 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 transition-all shadow-md group"
+                            title="Speak Out Results">
+                            <i data-lucide="volume-2" class="w-4 h-4 group-hover:scale-110 transition-transform"></i>
+                        </button>
+
+                        <p class="text-[10px] font-bold text-emerald-400 uppercase tracking-widest mb-1">Estimated Net
+                            Profit</p>
+                        <h2 id="estimatedProfit"
+                            class="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 to-teal-200 drop-shadow-sm">
+                            ₹0</h2>
+                    </div>
+
+                    <h2 class="text-xl font-black text-white mb-2"><i data-lucide="trending-up"
+                            class="w-5 h-5 inline text-emerald-400 mr-1 pb-1"></i> Analysis</h2>
+                    <p id="profitAnalysis" class="text-sm text-slate-200 leading-relaxed"></p>
+                </div>
+
+                <div class="card glass p-6 w-full">
+                    <h2 class="text-xl font-black text-white mb-4"><i data-lucide="map"
+                            class="w-5 h-5 inline text-emerald-400 mr-1 pb-1"></i> Action Roadmap</h2>
+                    <div id="roadmapSteps" class="space-y-4">
+                        <!-- Steps injected here -->
+                    </div>
+                </div>
+
+                <div class="w-full flex items-center justify-center my-2">
+                    <span
+                        class="text-xs font-bold text-slate-500 uppercase tracking-widest bg-slate-900/80 px-4 py-1 rounded-full border border-slate-700">Cost
+                        Variants (INR)</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 w-full">
+                    <div
+                        class="card glass p-4 border border-emerald-500/30 bg-gradient-to-b from-emerald-900/40 to-slate-900 shadow-lg shadow-emerald-500/10">
+                        <div class="flex items-center gap-2 mb-2">
+                            <i data-lucide="leaf" class="w-4 h-4 text-emerald-400"></i>
+                            <h3 class="font-bold text-sm text-white">#1 Natural</h3>
+                        </div>
+                        <p class="text-[10px] text-slate-400 mb-2 h-8 leading-tight">Organic, sustainable methods</p>
+                        <p id="costNatural" class="text-lg font-black text-emerald-300">₹0</p>
+                    </div>
+
+                    <div
+                        class="card glass p-4 border border-amber-500/30 bg-gradient-to-b from-amber-900/20 to-slate-900 shadow-lg shadow-amber-500/10">
+                        <div class="flex items-center gap-2 mb-2">
+                            <i data-lucide="flask-conical" class="w-4 h-4 text-amber-400"></i>
+                            <h3 class="font-bold text-sm text-white">#2 Standard</h3>
+                        </div>
+                        <p class="text-[10px] text-slate-400 mb-2 h-8 leading-tight">Synthetic fertilizers & pesticides
+                        </p>
+                        <p id="costChemical" class="text-lg font-black text-amber-300">₹0</p>
+                    </div>
+                </div>
+
+                <button id='resetBtn' class='btn-secondary w-full text-sm mt-4'><i data-lucide='rotate-ccw'
+                        class='w-4 h-4 mr-2'></i> Start New Plan</button>
+
+            </div>
+
+        </section>
+
+        <nav class='navbar'>
+            <div class='glass nav-inner'>
+                <a class='nav-btn' href='https://veda.infinityfree.me/te/eco'><i data-lucide='house'></i>
+                    <div>Home</div>
+                </a><a class='nav-btn' href='roadmap.html'><i data-lucide='route'></i>
+                    <div>Plan</div>
+                </a><a class='nav-btn' href='scan.html'><i data-lucide='camera'></i>
+                    <div>Scan</div>
+                </a><a class='nav-btn' href='hubs.html'><i data-lucide='map'></i>
+                    <div>Hubs</div>
+                </a><a class='nav-btn' href='voice.html'><i data-lucide='mic'></i>
+                    <div>Voice</div>
+                </a><a class='nav-btn' href='settings.html'><i data-lucide='settings'></i>
+                    <div>Settings</div>
+                </a>
+            </div>
+        </nav>
+    </main>
+    <script src='app.js'></script>
+    <script>
+        KS.bindNav();
+        lucide.createIcons();
+
+        const formArea = document.getElementById('roadmapForm');
+        const loadArea = document.getElementById('loadingState');
+        const resArea = document.getElementById('resultsArea');
+        const generateBtn = document.getElementById('generateBtn');
+        const resetBtn = document.getElementById('resetBtn');
+
+        const fileInput = document.getElementById('soilFile');
+        const uploadSoilBtn = document.getElementById('uploadSoilBtn');
+        const soilFileName = document.getElementById('soilFileName');
+
+        let soilImageUrl = null;
+
+        uploadSoilBtn.onclick = () => fileInput.click();
+
+        fileInput.onchange = (e) => {
+            const f = e.target.files?.[0];
+            if (!f) return;
+            soilFileName.classList.remove('hidden');
+            const fr = new FileReader();
+            fr.onload = () => { soilImageUrl = fr.result; };
+            fr.readAsDataURL(f);
+        };
+
+        generateBtn.onclick = async () => {
+            const soil = document.getElementById('soilType').value;
+            const prev = document.getElementById('prevCrop').value || 'None';
+            const next = document.getElementById('nextCrop').value;
+
+            if (!next.trim()) {
+                alert('Please enter your planned crop.');
+                return;
+            }
+
+            // Stop any ongoing speech
+            window.speechSynthesis.cancel();
+
+            formArea.classList.add('hidden');
+            loadArea.classList.remove('hidden');
+            loadArea.classList.add('flex');
+
+            try {
+                // Call Gemini via logic we will add to app.js shortly
+                const result = await KS.generateRoadmap(soil, prev, next, soilImageUrl);
+
+                // Populate Results
+                document.getElementById('estimatedProfit').textContent = result.estimated_profit || 'N/A';
+                document.getElementById('profitAnalysis').textContent = result.analysis || '';
+
+                const stepsHTML = (result.roadmap || []).map((step, idx) => `
+                    <div class="flex gap-3 relative">
+                        ${idx !== result.roadmap.length - 1 ? `<div class="absolute left-[11px] top-8 bottom-[-16px] w-[2px] bg-emerald-500/20"></div>` : ''}
+                        <div class="w-6 h-6 rounded-full bg-emerald-500/20 border border-emerald-400 flex-shrink-0 flex items-center justify-center mt-1 z-10">
+                            <span class="text-[10px] font-bold text-emerald-300">${idx + 1}</span>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-bold text-white">${step.title}</h4>
+                            <p class="text-xs text-slate-400 mt-1 leading-relaxed">${step.desc}</p>
+                        </div>
+                    </div>
+                `).join('');
+                document.getElementById('roadmapSteps').innerHTML = stepsHTML;
+
+                document.getElementById('costNatural').textContent = result.natural_cost;
+                document.getElementById('costChemical').textContent = result.chemical_cost;
+
+                // Setup Speak Function
+                const speakBtn = document.getElementById('speakBtn');
+                let isSpeaking = false;
+
+                speakBtn.onclick = () => {
+                    if (isSpeaking) {
+                        window.speechSynthesis.cancel();
+                        isSpeaking = false;
+                        speakBtn.innerHTML = '<i data-lucide="volume-2" class="w-4 h-4 group-hover:scale-110 transition-transform"></i>';
+                        lucide.createIcons();
+                        return;
+                    }
+
+                    // Construct speech text
+                    const langCode = KS.getSettings().language || 'en';
+                    let speechText = '';
+
+                    if (langCode === 'te') {
+                        speechText = `అంచనా వేసిన లాభం: ${result.estimated_profit}. `;
+                        speechText += `విశ్లేషణ: ${result.analysis} `;
+                        speechText += `మొదటి దశ: `;
+                        result.roadmap.forEach((s, i) => {
+                            speechText += `${s.title}. ${s.desc}. `;
+                            if (i < result.roadmap.length - 1) speechText += `తదుపరి దశ: `;
+                        });
+                        speechText += `సహజ వ్యవసాయ ఖర్చు: ${result.natural_cost}. `;
+                        speechText += `సాధారణ వ్యవసాయ ఖర్చు: ${result.chemical_cost}. `;
+                    } else {
+                        speechText = `Estimated Net Profit is ${result.estimated_profit}. `;
+                        speechText += `Analysis: ${result.analysis} `;
+                        speechText += `Roadmap Steps: `;
+                        result.roadmap.forEach((s, i) => {
+                            speechText += `Step ${i + 1}. ${s.title}. ${s.desc}. `;
+                        });
+                        speechText += `Natural Way Cost: ${result.natural_cost}. `;
+                        speechText += `Standard Way Cost: ${result.chemical_cost}. `;
+                    }
+
+                    speechText = KS.stripMarkdown(speechText);
+                    const utterance = new SpeechSynthesisUtterance(speechText);
+                    utterance.lang = langCode === 'te' ? 'te-IN' : 'en-IN';
+
+                    utterance.onend = () => {
+                        isSpeaking = false;
+                        speakBtn.innerHTML = '<i data-lucide="volume-2" class="w-4 h-4 group-hover:scale-110 transition-transform"></i>';
+                        lucide.createIcons();
+                    };
+
+                    window.speechSynthesis.speak(utterance);
+                    isSpeaking = true;
+                    // Change icon to playing status
+                    speakBtn.innerHTML = '<div class="flex items-center justify-center gap-[2px] h-4"><div class="w-1 bg-emerald-400 h-2 animate-[bounce_1s_infinite]"></div><div class="w-1 bg-emerald-400 h-4 animate-[bounce_1s_infinite_0.2s]"></div><div class="w-1 bg-emerald-400 h-2 animate-[bounce_1s_infinite_0.4s]"></div></div>';
+                };
+
+                loadArea.classList.add('hidden');
+                loadArea.classList.remove('flex');
+
+                resArea.classList.remove('hidden');
+                setTimeout(() => {
+                    resArea.classList.remove('opacity-0', 'translate-y-4');
+                }, 50);
+
+            } catch (e) {
+                alert('Generation failed: ' + e.message);
+                loadArea.classList.add('hidden');
+                loadArea.classList.remove('flex');
+                formArea.classList.remove('hidden');
+            }
+        };
+
+        resetBtn.onclick = () => {
+            window.speechSynthesis.cancel();
+            resArea.classList.add('hidden', 'opacity-0', 'translate-y-4');
+            formArea.classList.remove('hidden');
+            document.getElementById('prevCrop').value = '';
+            document.getElementById('nextCrop').value = '';
+            soilImageUrl = null;
+            soilFileName.classList.add('hidden');
+            fileInput.value = '';
+        };
+
+    </script>
+</body>
+
+</html>

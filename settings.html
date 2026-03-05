@@ -1,0 +1,91 @@
+<!doctype html>
+<html>
+
+<head>
+  <meta charset='UTF-8'>
+  <meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover'>
+  <title>Agro AI • Settings</title>
+  <script src='https://cdn.tailwindcss.com'></script>
+  <script src='https://unpkg.com/lucide@latest'></script>
+  <script src='https://unpkg.com/@vapi-ai/web@latest/dist/vapi.bundle.js'></script>
+  <link rel='preconnect' href='https://fonts.googleapis.com'>
+  <link rel='preconnect' href='https://fonts.gstatic.com' crossorigin>
+  <link href='https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap'
+    rel='stylesheet'>
+  <link rel='stylesheet' href='app.css'>
+</head>
+
+<body>
+  <main class='phone-shell'>
+    <section class='page no-scrollbar space-y-3'>
+      <div class='glass card p-4'>
+        <h1 class='text-xl font-extrabold'>Settings</h1>
+        <p class='text-slate-300 text-xs mt-1'>Set profile + Gemini API key for image diagnosis.</p>
+      </div>
+      <div class='glass card p-4 space-y-3'>
+        <label class='text-xs text-slate-300'>Language</label>
+        <select id='language' class='input'>
+          <option value="en">English (Default)</option>
+          <option value="te">Telugu</option>
+        </select>
+
+        <label class='text-xs text-slate-300'>Your Name</label><input id='name' class='input'
+          placeholder='Enter your name'>
+        <label class='text-xs text-slate-300'>Phone Number (E.164)</label><input id='phone' class='input'
+          placeholder='+91XXXXXXXXXX'>
+        <label class='text-xs text-slate-300'>Gemini API Key</label><input id='geminiKey' class='input'
+          placeholder='AIza...'>
+        <button id='saveBtn' class='btn-primary w-full'>Save Settings</button>
+      </div>
+      <div class='glass card p-3 text-xs text-slate-300'>Offline service uses phoneNumberId:
+        <b>65fb8dfe-4105-407d-a501-232a3a7ddd39</b>
+      </div>
+    </section>
+    <nav class='navbar'>
+      <div class='glass nav-inner'>
+        <a class='nav-btn' href='https://veda.infinityfree.me/te/eco'><i data-lucide='house'></i>
+          <div>Home</div>
+        </a><a class='nav-btn' href='roadmap.html'><i data-lucide='route'></i>
+          <div>Plan</div>
+        </a><a class='nav-btn' href='scan.html'><i data-lucide='camera'></i>
+          <div>Scan</div>
+        </a><a class='nav-btn' href='hubs.html'><i data-lucide='map'></i>
+          <div>Hubs</div>
+        </a><a class='nav-btn' href='voice.html'><i data-lucide='mic'></i>
+          <div>Voice</div>
+        </a><a class='nav-btn' href='settings.html'><i data-lucide='settings'></i>
+          <div>Settings</div>
+        </a>
+      </div>
+    </nav>
+  </main>
+  <script src='app.js'></script>
+  <script>
+    KS.bindNav();
+    const nameEl = document.getElementById('name');
+    const phoneEl = document.getElementById('phone');
+    const geminiKeyEl = document.getElementById('geminiKey');
+    const languageEl = document.getElementById('language');
+    const saveBtn = document.getElementById('saveBtn');
+
+    const s = KS.getSettings();
+    if (nameEl) nameEl.value = s.name || '';
+    if (phoneEl) phoneEl.value = s.phone || '';
+    if (geminiKeyEl) geminiKeyEl.value = s.geminiKey || '';
+    if (languageEl) languageEl.value = s.language || 'en';
+
+    if (saveBtn) saveBtn.onclick = () => {
+      KS.saveSettings({
+        name: nameEl ? nameEl.value.trim() : s.name,
+        phone: phoneEl ? phoneEl.value.trim() : s.phone,
+        geminiKey: geminiKeyEl ? geminiKeyEl.value.trim() : s.geminiKey,
+        language: languageEl ? languageEl.value : s.language
+      });
+      alert('Settings saved. Translating app...');
+      location.reload();
+    };
+    lucide.createIcons();
+  </script>
+</body>
+
+</html>

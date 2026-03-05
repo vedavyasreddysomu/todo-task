@@ -1,0 +1,318 @@
+<!doctype html>
+<html>
+
+<head>
+    <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover'>
+    <title>Agro AI • Diagnosis</title>
+    <script src='https://cdn.tailwindcss.com'></script>
+    <script src='https://unpkg.com/lucide@latest'></script>
+    <script src='https://unpkg.com/@vapi-ai/web@latest/dist/vapi.bundle.js'></script>
+    <link rel='preconnect' href='https://fonts.googleapis.com'>
+    <link rel='preconnect' href='https://fonts.gstatic.com' crossorigin>
+    <link href='https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap'
+        rel='stylesheet'>
+    <link rel='stylesheet' href='app.css'>
+</head>
+
+<body>
+    <main class='phone-shell'>
+        <section class='page flex flex-col no-scrollbar p-0'>
+            <div class='glass p-4 text-center border-b border-slate-700/50 flex-shrink-0 z-10'>
+                <h2 class='font-bold text-lg'>Agri Chat AI</h2>
+                <p class='text-xs text-slate-400'>Contextual Analysis & Diagnosis</p>
+            </div>
+            <div id='chatWindow' class='flex-1 overflow-y-auto p-4 space-y-4 flex flex-col'>
+                <!-- Chat messages will spawn here -->
+            </div>
+            <div class='glass p-3 flex-shrink-0 flex gap-2 border-t border-slate-700/50 z-10'>
+                <input id='chatInput' class='input flex-1 !p-3 !text-sm' placeholder='Ask follow-up questions...'>
+                <button id='sendBtn' class='btn-primary px-4 py-2'><i data-lucide='send' class='w-5 h-5'></i></button>
+                <button id='voiceBtn'
+                    class='btn-secondary px-4 py-2 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/20 active:bg-emerald-500/30'><i
+                        data-lucide='mic' class='w-5 h-5'></i></button>
+            </div>
+        </section>
+        <nav class='navbar'>
+            <div class='glass nav-inner'>
+                <a class='nav-btn' href='https://veda.infinityfree.me/te/eco'><i data-lucide='house'></i>
+                    <div>Home</div>
+                </a><a class='nav-btn' href='roadmap.html'><i data-lucide='route'></i>
+                    <div>Plan</div>
+                </a><a class='nav-btn' href='scan.html'><i data-lucide='camera'></i>
+                    <div>Scan</div>
+                </a><a class='nav-btn' href='hubs.html'><i data-lucide='map'></i>
+                    <div>Hubs</div>
+                </a><a class='nav-btn' href='voice.html'><i data-lucide='mic'></i>
+                    <div>Voice</div>
+                </a><a class='nav-btn' href='settings.html'><i data-lucide='settings'></i>
+                    <div>Settings</div>
+                </a>
+            </div>
+        </nav>
+    </main>
+    <script src='app.js'></script>
+    <script>
+        KS.bindNav();
+        const chatWindow = document.getElementById('chatWindow');
+        const chatInput = document.getElementById('chatInput');
+        const sendBtn = document.getElementById('sendBtn');
+        let msgHistory = [];
+
+        function appendMsg(role, contentHtml, isHtml = false, hideSpeakBtn = false) {
+            const div = document.createElement('div');
+
+            if (role === 'user') {
+                div.className = 'self-end bg-emerald-600/30 border border-emerald-500/30 text-white p-3 rounded-2xl rounded-tr-sm max-w-[85%]';
+                if (isHtml) div.innerHTML = contentHtml;
+                else div.textContent = contentHtml;
+            } else {
+                // Model response with TTS button
+                div.className = 'self-start glass p-3 rounded-2xl rounded-tl-sm max-w-[90%] relative group';
+
+                const contentDiv = document.createElement('div');
+                contentDiv.className = hideSpeakBtn ? 'pr-2' : 'pr-6'; // leave room for speak btn if it exists
+                if (isHtml) contentDiv.innerHTML = contentHtml;
+                else contentDiv.textContent = contentHtml;
+                div.appendChild(contentDiv);
+
+                if (!hideSpeakBtn) {
+                    const speakBtn = document.createElement('button');
+                    speakBtn.className = 'absolute top-2 right-2 p-1.5 rounded-full bg-slate-800/50 hover:bg-emerald-500/30 text-emerald-400 transition-all opacity-0 group-hover:opacity-100';
+                    speakBtn.innerHTML = '<i data-lucide="volume-2" class="w-3.5 h-3.5"></i>';
+
+                    let isSpeaking = false;
+                    speakBtn.onclick = () => {
+                        if (isSpeaking) {
+                            window.speechSynthesis.cancel();
+                            isSpeaking = false;
+                            speakBtn.innerHTML = '<i data-lucide="volume-2" class="w-3.5 h-3.5"></i>';
+                            lucide.createIcons();
+                            return;
+                        }
+
+                        window.speechSynthesis.cancel();
+                        window.speechSynthesis.resume(); // Chrome fix
+                        // Read directly from the clean data attribute to avoid HTML scraping issues
+                        const textToRead = div.getAttribute('data-spoken') || KS.stripMarkdown(contentDiv.innerText || contentDiv.textContent);
+                        window._ks_utterance = new SpeechSynthesisUtterance(textToRead); // Store globally to prevent Chrome GC
+
+                        const langCode = KS.getSettings().language || 'en';
+                        window._ks_utterance.lang = langCode === 'te' ? 'te-IN' : 'en-IN';
+
+                        window._ks_utterance.onend = () => {
+                            isSpeaking = false;
+                            speakBtn.innerHTML = '<i data-lucide="volume-2" class="w-3.5 h-3.5"></i>';
+                            lucide.createIcons();
+                        };
+
+                        window.speechSynthesis.speak(window._ks_utterance);
+                        isSpeaking = true;
+                        speakBtn.innerHTML = '<div class="flex items-center justify-center gap-[2px] h-3.5"><div class="w-1 bg-emerald-400 h-1.5 animate-[bounce_1s_infinite]"></div><div class="w-1 bg-emerald-400 h-3 animate-[bounce_1s_infinite_0.2s]"></div><div class="w-1 bg-emerald-400 h-1.5 animate-[bounce_1s_infinite_0.4s]"></div></div>';
+                    };
+                    div.appendChild(speakBtn);
+                }
+            }
+
+            chatWindow.appendChild(div);
+            // Re-render icons for newly added HTML parts just in case
+            if (role === 'model') lucide.createIcons();
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+            return role === 'model' ? div.firstChild : div; // return content container for loading replacements
+        }
+
+        (async () => {
+            const imgUrl = sessionStorage.getItem('ks_last_image');
+            if (!imgUrl) {
+                appendMsg('model', 'No scanned image provided. Please go back to the Scan page first.');
+                return;
+            }
+
+            appendMsg('user', `<img src='${imgUrl}' class='rounded-lg mb-2 object-cover max-h-40 w-full shadow-lg'> <span class='text-[10px] uppercase font-bold text-emerald-100 tracking-wider'>Uploaded Leaf</span>`, true);
+            const aiLoading = appendMsg('model', '<div class="flex gap-3 items-center"><span class="spinner w-4 h-4 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin inline-block"></span><span class="text-[13px] font-medium text-emerald-50">Diagnosing crop issue...</span></div>', true, true);
+
+            try {
+                const r = await KS.runGeminiDiagnosis(imgUrl);
+                let htmlReply = '';
+
+                if (r?.unidentified || !r?.disease || r?.disease.toLowerCase().includes('not detected') || r?.disease.toLowerCase().includes('unknown')) {
+                    htmlReply = `
+        <div class='bg-red-500/10 border border-red-500/30 p-3 rounded-xl mb-2 shadow-inner'>
+          <b class='text-red-400 text-[13px] uppercase tracking-wide flex items-center gap-1'><i data-lucide='alert-triangle' class='w-4 h-4'></i> Scanned Image Unrecognized</b>
+          <p class='text-sm mt-1 text-slate-200'>This image does not appear to be a crop, or the disease cannot be confidently identified. Please scan a clear leaf or crop image, or find an expert.</p>
+          <button class='main-speak-btn mt-3 w-full bg-slate-800 border border-emerald-500/30 text-emerald-400 text-xs font-bold py-2 rounded-lg flex items-center justify-center gap-2'><i data-lucide="volume-2" class="w-4 h-4"></i> Speak Results</button>
+          <a href='hubs.html' class='mt-2 block text-center bg-red-500 text-white text-xs font-bold py-2 rounded-lg'>Find Nearby Test Center</a>
+        </div>`;
+                } else {
+                    const isHealthy = r?.status === 'Healthy';
+                    // Invert severity: 5 severe = 1 star. 1 severe = 5 stars. Healthy = 5 stars.
+                    const rawSeverity = parseInt(r?.severity_stars) || 1;
+                    const finalStarsCount = isHealthy ? 5 : Math.max(1, 6 - rawSeverity);
+                    const stars = Array(finalStarsCount).fill('⭐').join('');
+                    const statusColor = isHealthy ? 'text-emerald-400' : 'text-rose-400';
+                    const statusBg = isHealthy ? 'from-emerald-900/40 to-slate-900 border-emerald-500/40' : 'from-rose-900/40 to-slate-900 border-rose-500/40';
+
+                    const prods = (!isHealthy && (r?.suggested_products || []).length) ? `<div class='mt-2 bg-slate-900/50 p-2 rounded-xl border border-slate-700/50'><b class='text-[10px] text-sky-200 uppercase tracking-widest block mb-1'>Real Indian Products:</b> <span class='text-sm font-semibold'>${(r.suggested_products || []).join(', ')}</span></div>` : '';
+
+                    const sciCard = isHealthy ? '' : `
+          <div class='solution-card scientific relative p-4 rounded-xl border border-violet-500/40 bg-gradient-to-br from-violet-900/40 to-slate-900 overflow-hidden shadow-lg mt-3'>
+             <div class='absolute -right-4 -top-4 opacity-10'><i data-lucide='flask-conical' class='w-20 h-20 text-violet-400'></i></div>
+             <b class='text-[11px] uppercase tracking-wider text-violet-300 flex items-center gap-1 mb-2'><i data-lucide='flask-conical' class='w-3 h-3'></i> Scientific Solution</b>
+             <p class='text-[14px] leading-relaxed text-slate-100 font-medium relative z-10'>${r?.scientific_solution || 'No scientific remedy'}</p>
+             <div class='relative z-10'>${prods}</div>
+          </div>`;
+
+                    htmlReply = `
+        <div class='mb-4 text-center glass card p-3 border !${statusBg} shadow-xl relative overflow-hidden'>
+           <div class='absolute top-0 left-0 w-full h-1 bg-gradient-to-r ${isHealthy ? 'from-emerald-400 to-emerald-600' : 'from-rose-400 to-rose-600'}'></div>
+           <span class='text-[10px] uppercase font-extrabold tracking-widest ${statusColor} opacity-90'>Crop Status: ${r?.status || 'Assessed'}</span><br>
+           <b class='text-white text-2xl font-black leading-tight drop-shadow-sm'>${r?.disease || 'Not detected'}</b>
+           <div class='mt-1 text-sm tracking-widest drop-shadow-lg'>${stars}</div>
+           <button class='main-speak-btn mt-3 w-full bg-slate-900/50 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold py-2 rounded-lg flex items-center justify-center gap-2 transition-all'><i data-lucide="volume-2" class="w-4 h-4"></i> Speak All Results</button>
+        </div>
+        
+        <div class='space-y-3 mb-2 flex flex-col'>
+          <div class='solution-card natural relative p-4 rounded-xl border border-emerald-500/40 bg-gradient-to-br from-emerald-900/40 to-slate-900 overflow-hidden shadow-lg'>
+             <div class='absolute -right-4 -top-4 opacity-10'><i data-lucide='leaf' class='w-20 h-20 text-emerald-400'></i></div>
+             <b class='text-[11px] uppercase tracking-wider text-emerald-300 flex items-center gap-1 mb-2'><i data-lucide='leaf' class='w-3 h-3'></i> ${isHealthy ? 'Maintenance & Care' : 'Natural Solution'}</b>
+             <p class='text-[14px] leading-relaxed text-emerald-50 font-medium relative z-10'>${r?.natural_solution || 'No natural remedy'}</p>
+          </div>
+          ${sciCard}
+        </div>`;
+                }
+
+                const parts = [{ text: 'Image uploaded. Be specific and contextual if I ask follow-up questions.' }];
+                if (imgUrl.startsWith('data:image/')) {
+                    const mime = imgUrl.split(';')[0].split(':')[1];
+                    const base64 = imgUrl.split(',')[1];
+                    parts.push({ inline_data: { mime_type: mime, data: base64 } });
+                }
+
+                msgHistory.push({ role: 'user', parts });
+                msgHistory.push({ role: 'model', parts: [{ text: `Disease: ${r?.disease}. Natural: ${r?.natural_solution}. Scientific: ${r?.scientific_solution}. Products: ${r?.suggested_products?.join(', ')}` }] });
+
+                // Check if offline explanation button is present. If it doesn't exist yet, we add it. 
+                htmlReply += `
+      <div class='mt-4 pt-4 border-t border-slate-700/50'>
+        <button id='callExpertBtn' class='btn-primary w-full shadow-lg !py-3 bg-gradient-to-r from-sky-600 to-indigo-600 text-sm'>
+          <i data-lucide='phone-call' class='w-4 h-4 mr-1'></i> Explain on Call
+        </button>
+      </div>`;
+
+                // Setup speakable context specifically ignoring UI markup buttons
+                const aiResponseSpan = document.createElement('div');
+                aiResponseSpan.innerHTML = htmlReply;
+
+                // Remove the "Explain on Call" or "Find Nearby" buttons from being spoken aloud by stripping out <a> and <button> wrappers 
+                const clones = aiResponseSpan.querySelectorAll('a, button');
+                clones.forEach(c => c.remove());
+
+                aiLoading.innerHTML = htmlReply;
+
+                // Create a clean, HTML-free string for the TTS engine to read instantly without lagging
+                const cleanLangStr = KS.getSettings().language === 'te' ?
+                    (r?.unidentified || !r?.disease) ? "స్కాన్ చేయబడిన చిత్రం గుర్తించబడలేదు. దయచేసి స్పష్టమైన ఆకును లేదా పంట చిత్రాన్ని ఉపయోగించండి." :
+                        `పంట స్థితి: ${isHealthy ? 'ఆరోగ్యకరం' : 'వ్యాధిగ్రస్తం'}. వ్యాధి: ${r?.disease}. సహజ పరిష్కారం: ${r?.natural_solution}. ${isHealthy ? '' : `శాస్త్రీయ పరిష్కారం: ${r?.scientific_solution}.`}`
+                    :
+                    (r?.unidentified || !r?.disease) ? "Scanned image unrecognized. Please scan a clear leaf or crop image." :
+                        `Crop Status: ${isHealthy ? 'Healthy' : 'Diseased'}. Diagnosis: ${r?.disease}. Natural Solution: ${r?.natural_solution}. ${isHealthy ? '' : `Scientific Solution: ${r?.scientific_solution}.`}`;
+
+                aiLoading.parentElement.setAttribute('data-spoken', KS.stripMarkdown(cleanLangStr));
+
+                // We replace the generic button binding with the new prominent speak button
+                const mainSpeakBtn = aiLoading.parentElement.querySelector('.main-speak-btn');
+                if (mainSpeakBtn) {
+                    mainSpeakBtn.onclick = (e) => {
+                        e.stopPropagation();
+
+                        const isSpeakingNow = mainSpeakBtn.innerHTML.includes('bounce');
+                        if (isSpeakingNow) {
+                            window.speechSynthesis.cancel();
+                            mainSpeakBtn.innerHTML = '<i data-lucide="volume-2" class="w-4 h-4"></i> Speak All Results';
+                            lucide.createIcons();
+                            return;
+                        }
+                        window.speechSynthesis.cancel();
+                        window.speechSynthesis.resume(); // Chrome fix
+                        window._ks_utterance = new SpeechSynthesisUtterance(aiLoading.parentElement.getAttribute('data-spoken')); // Store globally to prevent Chrome GC
+                        const langCode = KS.getSettings().language || 'en';
+                        window._ks_utterance.lang = langCode === 'te' ? 'te-IN' : 'en-IN';
+                        window._ks_utterance.onend = () => {
+                            mainSpeakBtn.innerHTML = '<i data-lucide="volume-2" class="w-4 h-4"></i> Speak All Results';
+                            lucide.createIcons();
+                        };
+                        window.speechSynthesis.speak(window._ks_utterance);
+                        mainSpeakBtn.innerHTML = '<div class="flex items-center justify-center gap-[2px] h-4"><div class="w-1 bg-emerald-400 h-2 animate-[bounce_1s_infinite]"></div><div class="w-1 bg-emerald-400 h-4 animate-[bounce_1s_infinite_0.2s]"></div><div class="w-1 bg-emerald-400 h-2 animate-[bounce_1s_infinite_0.4s]"></div></div> <span class="text-[10px] ml-2">Speaking...</span>';
+                    }
+                }
+
+                lucide.createIcons();
+
+                const contextStr = `The user has scanned a crop. The disease is ${r?.disease || 'unknown'}. The organic natural solution is: ${r?.natural_solution || 'none'}. The scientific chemical solution is: ${r?.scientific_solution || 'none'}. Only discuss this specific crop and these solutions.`;
+
+                document.getElementById('callExpertBtn').onclick = async () => {
+                    KS.showLoader('callExpertBtn');
+                    const r2 = await KS.triggerOfflineCall(`Context is: Disease is ${r?.disease}. Natural solve: ${r?.natural_solution}. Sci solve: ${r?.scientific_solution}. Explain this practically to the Indian farmer over the phone.`);
+                    KS.hideLoader('callExpertBtn');
+                    alert(r2.error ? `Call failed: ${r2.error}` : 'Call requested! Ringing your phone soon.');
+                };
+
+                const voiceBtn = document.getElementById('voiceBtn');
+                if (voiceBtn) {
+                    let vapiRunning = false;
+                    voiceBtn.onclick = async () => {
+                        if (vapiRunning) {
+                            window.vapi.stop();
+                            vapiRunning = false;
+                            voiceBtn.innerHTML = "<i data-lucide='mic' class='w-5 h-5'></i>";
+                        } else {
+                            voiceBtn.innerHTML = "<span class='spinner w-5 h-5 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin inline-block'></span>";
+                            try {
+                                await KS.startVoiceAssistant(contextStr);
+                                vapiRunning = true;
+                                voiceBtn.innerHTML = "<i data-lucide='square' class='w-5 h-5 text-red-400'></i>";
+                            } catch (e) {
+                                alert("Microphone setup failed: " + e.message);
+                                voiceBtn.innerHTML = "<i data-lucide='mic' class='w-5 h-5'></i>";
+                            }
+                        }
+                        lucide.createIcons();
+                    };
+                }
+
+            } catch (e) {
+                aiLoading.innerHTML = `<span class='text-red-400 text-xs'>Diagnosis failed. Check Gemini API key in Settings. Ref: ${e.message}</span>`;
+            }
+        })();
+
+        if (sendBtn) sendBtn.onclick = async () => {
+            const txt = chatInput.value.trim();
+            if (!txt) return;
+
+            appendMsg('user', txt);
+            chatInput.value = '';
+            msgHistory.push({ role: 'user', parts: [{ text: txt }] });
+
+            const loading = appendMsg('model', '<span class="spinner w-4 h-4 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin inline-block"></span>', true);
+
+            try {
+                const aiText = await KS.sendGeminiChat(msgHistory);
+                loading.innerHTML = aiText.replace(/\n/g, '<br>');
+                // set the clean text on the parent for speech rendering
+                loading.parentElement.setAttribute('data-spoken', KS.stripMarkdown(aiText));
+                msgHistory.push({ role: 'model', parts: [{ text: aiText }] });
+            } catch (e) {
+                loading.textContent = "Error: " + e.message;
+                msgHistory.pop(); // Remove the last user message from memory if it failed
+            }
+        };
+
+        if (chatInput) chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendBtn.click();
+        });
+
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>

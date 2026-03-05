@@ -1,0 +1,93 @@
+<!doctype html>
+<html>
+
+<head>
+  <meta charset='UTF-8'>
+  <meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover'>
+  <title>Agro AI • Home</title>
+  <script src='https://cdn.tailwindcss.com'></script>
+  <script src='https://unpkg.com/lucide@latest'></script>
+  <script src='https://unpkg.com/@vapi-ai/web@latest/dist/vapi.bundle.js'></script>
+  <link rel='preconnect' href='https://fonts.googleapis.com'>
+  <link rel='preconnect' href='https://fonts.gstatic.com' crossorigin>
+  <link href='https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap'
+    rel='stylesheet'>
+  <link rel='stylesheet' href='app.css'>
+</head>
+
+<body>
+  <main class='phone-shell'>
+    <section
+      class='page no-scrollbar space-y-4 flex flex-col items-center justify-center p-6 text-center leafy-enter relative overflow-hidden'>
+
+      <!-- Decorative Floating Leaves -->
+      <i data-lucide='leaf' class='floating-leaf text-emerald-500 w-16 h-16 top-10 -left-6 z-0'
+        style='animation-delay: 0s'></i>
+      <i data-lucide='leaf' class='floating-leaf text-emerald-300 w-12 h-12 top-40 text-opacity-50 -right-4 z-0'
+        style='animation-delay: 1.5s'></i>
+      <i data-lucide='leaf' class='floating-leaf text-emerald-600 w-20 h-20 bottom-32 -left-8 z-0'
+        style='animation-delay: 2.5s'></i>
+
+      <div class='mb-6 relative z-10'>
+        <div class='absolute inset-0 bg-emerald-500/20 blur-xl rounded-full'></div>
+        <div
+          class='glass card w-24 h-24 rounded-full flex items-center justify-center relative z-10 border border-emerald-400/40 shadow-xl shadow-emerald-500/20'>
+          <i data-lucide='leaf' class='w-12 h-12 text-emerald-400'></i>
+        </div>
+      </div>
+
+      <h1
+        class='text-4xl font-black text-transparent bg-clip-text bg-gradient-to-br from-emerald-300 to-emerald-500 mb-2 drop-shadow-sm tracking-tight relative z-10'>
+        Agro AI</h1>
+      <p id='welcome' class='text-sm text-emerald-100/80 mb-8 max-w-[250px] font-medium leading-relaxed relative z-10'>
+      </p>
+
+      <div class='w-full space-y-3 relative z-10'>
+        <a href='scan.html'
+          class='btn-primary w-full shadow-emerald-500/20 shadow-xl border border-emerald-400/30 !py-4'><i
+            data-lucide='scan-face' class='w-6 h-6 mr-1'></i> Scan & Diagnose</a>
+        <a href='hubs.html'
+          class='btn-secondary w-full backdrop-blur-xl border-emerald-500/20 text-emerald-300 bg-emerald-900/20 shadow-lg !py-4'><i
+            data-lucide='globe' class='w-5 h-5 mr-1'></i> Regional Resource Hubs</a>
+      </div>
+
+      <button id='offlineBtn'
+        class='mt-6 text-xs text-red-300/80 underline tracking-wide relative z-10 hover:text-red-300 transition-colors'>Emergency
+        Offline Call</button>
+
+    </section>
+    <nav class='navbar'>
+      <div class='glass nav-inner'>
+        <a class='nav-btn' href='https://veda.infinityfree.me/te/eco'><i data-lucide='house'></i>
+          <div>Home</div>
+        </a><a class='nav-btn' href='roadmap.html'><i data-lucide='route'></i>
+          <div>Plan</div>
+        </a><a class='nav-btn' href='scan.html'><i data-lucide='camera'></i>
+          <div>Scan</div>
+        </a><a class='nav-btn' href='hubs.html'><i data-lucide='map'></i>
+          <div>Hubs</div>
+        </a><a class='nav-btn' href='voice.html'><i data-lucide='mic'></i>
+          <div>Voice</div>
+        </a><a class='nav-btn' href='settings.html'><i data-lucide='settings'></i>
+          <div>Settings</div>
+        </a>
+      </div>
+    </nav>
+  </main>
+  <script src='app.js'></script>
+  <script>
+    KS.bindNav();
+    const s = KS.getSettings();
+    document.getElementById('welcome').textContent = `Welcome, ${s.name}. Phone: ${s.phone || 'not set'}`;
+    const offBtn = document.getElementById('offlineBtn');
+    if (offBtn) offBtn.onclick = async () => {
+      KS.showLoader('offlineBtn');
+      const r = await KS.triggerOfflineCall('Urgent dashboard assistance');
+      KS.hideLoader('offlineBtn');
+      alert(r.error ? `Call failed: ${r.error}` : 'Call request sent successfully');
+    };
+    lucide.createIcons();
+  </script>
+</body>
+
+</html>

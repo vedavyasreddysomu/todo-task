@@ -1,0 +1,313 @@
+<!doctype html>
+<html>
+
+<head>
+    <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover'>
+    <title>Agro AI • Voice</title>
+    <script src='https://cdn.tailwindcss.com'></script>
+    <script src='https://unpkg.com/lucide@latest'></script>
+    <script src='https://unpkg.com/@vapi-ai/web@latest/dist/vapi.bundle.js'></script>
+    <link rel='preconnect' href='https://fonts.googleapis.com'>
+    <link rel='preconnect' href='https://fonts.gstatic.com' crossorigin>
+    <link href='https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap'
+        rel='stylesheet'>
+    <link rel='stylesheet' href='app.css'>
+</head>
+
+<body>
+    <main class='phone-shell'>
+        <header class='text-center p-6 pb-2 pt-10 sticky top-0 z-20'>
+            <h1
+                class='text-3xl font-black text-transparent bg-clip-text bg-gradient-to-br from-emerald-300 to-emerald-500 tracking-tight'>
+                Voice Assisant</h1>
+            <p class='text-sm text-emerald-100/70 mt-1 font-medium'>Ask anything to Agro AI</p>
+        </header>
+        <section class='page no-scrollbar space-y-4 px-4 pb-24 flex flex-col items-center justify-start leafy-enter'>
+
+            <!-- Decorative Elements -->
+            <i data-lucide='leaf'
+                class='absolute text-emerald-500 w-16 h-16 top-10 -left-6 z-0 opacity-10 blur-sm pointer-events-none'></i>
+            <i data-lucide='leaf'
+                class='absolute text-emerald-300 w-12 h-12 top-40 -right-4 z-0 opacity-10 blur-sm pointer-events-none'></i>
+
+            <!-- Tab Switching -->
+            <div class="glass w-full rounded-2xl p-1 flex gap-1 mb-4 relative z-10">
+                <button id="tab-online"
+                    class="flex-1 py-2 rounded-xl text-sm font-bold bg-emerald-500/20 text-emerald-300 transition-all">Online
+                    AI</button>
+                <button id="tab-offline"
+                    class="flex-1 py-2 rounded-xl text-sm font-bold text-slate-400 hover:text-slate-200 transition-all">Offline
+                    Call</button>
+            </div>
+
+            <!-- Online Section (ElevenLabs) -->
+            <div id="section-online"
+                class="w-full flex w-full flex-col items-center gap-6 transition-all duration-300 ease-in-out relative z-10">
+                <div
+                    class="card glass p-6 w-full text-center border-t border-white/10 flex flex-col items-center justify-center min-h-[300px] relative overflow-hidden">
+                    <h2 class="text-xl font-bold text-white mb-2">Live Conversational AI</h2>
+                    <p class="text-xs text-slate-400 mb-6 leading-relaxed">Interact with our most advanced agricultural
+                        voice agent directly.</p>
+
+                    <!-- Custom Connect UI for ElevenLabs -->
+                    <div class="flex flex-col items-center gap-4 w-full mt-2 relative z-10">
+                        <button id='elMicBtn'
+                            class='w-24 h-24 rounded-full bg-slate-800 border border-emerald-500/50 text-emerald-400 flex items-center justify-center shadow-[0_0_30px_rgba(16,185,129,0.2)] transition-all duration-300'>
+                            <i data-lucide='sparkles' class='w-10 h-10'></i>
+                        </button>
+                        <p id='elStatusText' class='text-xs text-emerald-300 font-bold'>Tap to Connect Live AI</p>
+                    </div>
+
+                    <!-- Hidden ElevenLabs Widget (Technically present for API connections & Shadow DOM clicks) -->
+                    <div class="absolute opacity-0 pointer-events-none -bottom-full -right-full w-0 h-0 overflow-hidden"
+                        aria-hidden="true">
+                        <elevenlabs-convai id="elWidget"
+                            agent-id="agent_9601kjabm1wdevq9msytfery8f7z"></elevenlabs-convai>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Offline Section (Vapi) -->
+            <div id="section-offline"
+                class="hidden w-full flex-col items-center gap-6 transition-all duration-300 ease-in-out relative z-10">
+                <div
+                    class="card glass p-6 w-full text-center border-t border-white/10 flex flex-col items-center gap-4">
+                    <button id='mic'
+                        class='w-24 h-24 rounded-full bg-slate-800 border border-emerald-500/50 text-emerald-400 flex items-center justify-center shadow-[0_0_30px_rgba(16,185,129,0.2)] transition-all duration-300'>
+                        <i data-lucide='phone' class='w-10 h-10'></i>
+                    </button>
+                    <div>
+                        <h2 class="text-xl font-bold text-white">Automated App Call</h2>
+                        <p id='vs' class='text-xs text-slate-400 mt-1'>Tap to start Vapi Voice Assistant</p>
+                    </div>
+                </div>
+
+                <div class="w-full flex items-center justify-between text-xs text-slate-500 my-2 px-4">
+                    <div class="h-px bg-slate-800 flex-1"></div>
+                    <span class="px-3">OR</span>
+                    <div class="h-px bg-slate-800 flex-1"></div>
+                </div>
+
+                <div class="card glass p-5 w-full">
+                    <h3 class="text-sm font-bold text-white mb-1">Cellular Call</h3>
+                    <p class="text-xs text-slate-400 mb-4">Receive a standard phone call on your registered mobile
+                        number.</p>
+                    <button id='offline'
+                        class='btn-secondary w-full text-sm py-3 border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/10'>
+                        <i data-lucide='phone-outgoing' class="w-4 h-4"></i> Request Offline Call
+                    </button>
+                </div>
+            </div>
+
+        </section>
+        <nav class='navbar'>
+            <div class='glass nav-inner'>
+                <a class='nav-btn' href='https://veda.infinityfree.me/te/eco'><i data-lucide='house'></i>
+                    <div>Home</div>
+                </a><a class='nav-btn' href='roadmap.html'><i data-lucide='route'></i>
+                    <div>Plan</div>
+                </a><a class='nav-btn' href='scan.html'><i data-lucide='camera'></i>
+                    <div>Scan</div>
+                </a><a class='nav-btn' href='hubs.html'><i data-lucide='map'></i>
+                    <div>Hubs</div>
+                </a><a class='nav-btn text-emerald-400' href='voice.html'><i data-lucide='mic'></i>
+                    <div>Voice</div>
+                </a><a class='nav-btn' href='settings.html'><i data-lucide='settings'></i>
+                    <div>Settings</div>
+                </a>
+            </div>
+        </nav>
+    </main>
+    <script src="https://elevenlabs.io/convai-widget/index.js"></script>
+    <script src='app.js'></script>
+    <script>
+        KS.bindNav();
+        let active = false;
+
+        // Vapi (Offline) DOM Elements
+        const micEl = document.getElementById('mic');
+        const vsEl = document.getElementById('vs');
+        const offlineBtn = document.getElementById('offline');
+
+        // ElevenLabs (Online) DOM Elements
+        const elMicBtn = document.getElementById('elMicBtn');
+        const elStatusText = document.getElementById('elStatusText');
+        const elWidget = document.getElementById('elWidget');
+        let elActive = false;
+        let shadowInterval = null;
+
+        // --- ElevenLabs Shadow DOM Interceptor ---
+        // This loop safely clicks 'Agree' on terms, 'Start' internally, and 'X'/'Close' on ratings.
+        function startShadowDomHacker() {
+            if (shadowInterval) return;
+            shadowInterval = setInterval(() => {
+                if (!elWidget || !elWidget.shadowRoot) return;
+
+                const buttons = Array.from(elWidget.shadowRoot.querySelectorAll('button'));
+                for (let btn of buttons) {
+                    const text = (btn.textContent || '').toLowerCase().trim();
+                    const ariaLabel = (btn.getAttribute('aria-label') || '').toLowerCase();
+
+                    // Automatically click Terms of Service 'Agree' or 'I Agree' if it pops up
+                    // IMPORTANT: Only do this if the user has explicitly clicked our custom Start button (elActive is true)
+                    // otherwise, clicking Agree on page load might auto-start the microphone!
+                    if (elActive && (text === 'agree' || text === 'i agree' || text === 'accept')) {
+                        btn.click();
+                        console.log('Auto-clicked ElevenLabs Terms of Service');
+                    }
+
+                    // Automatically click post-call feedback/rating dismissals
+                    if (text === 'skip' || text === 'close' || ariaLabel.includes('close') || ariaLabel.includes('dismiss')) {
+                        // Ensure we don't accidentally close the main chat window if it's active unless we want to end it
+                        if (!elActive && (text === 'close' || text === 'skip')) {
+                            btn.click();
+                        }
+                    }
+                }
+            }, 500);
+        }
+
+        // Start watching the shadow DOM immediately in case Terms appear on load
+        startShadowDomHacker();
+
+        if (elMicBtn) elMicBtn.onclick = () => {
+            if (!elWidget || !elWidget.shadowRoot) {
+                alert('AI Engine is initializing. Please wait a moment.');
+                return;
+            }
+
+            const buttons = Array.from(elWidget.shadowRoot.querySelectorAll('button'));
+
+            if (!elActive) {
+                // Discover the primary Start button (often just the biggest button with no text or SVG, or text 'Start')
+                let clickedStart = false;
+                for (let b of buttons) {
+                    // Start buttons typically have an SVG icon or explicit 'Start' text
+                    if (!b.disabled && (b.innerHTML.includes('<svg') || b.textContent.toLowerCase().includes('start'))) {
+                        b.click();
+                        clickedStart = true;
+                        break;
+                    }
+                }
+
+                elActive = true;
+                elStatusText.textContent = 'Connecting Live AI...';
+                elMicBtn.classList.replace('bg-slate-800', 'bg-emerald-500/20');
+                elMicBtn.classList.replace('border-emerald-500/50', 'border-emerald-400');
+                elMicBtn.classList.replace('text-emerald-400', 'text-emerald-300');
+                elMicBtn.classList.replace('shadow-[0_0_30px_rgba(16,185,129,0.2)]', 'shadow-[0_0_30px_rgba(16,185,129,0.5)]');
+                elMicBtn.classList.add('animate-pulse');
+                elMicBtn.innerHTML = `<span class="spinner inline-block w-8 h-8 border-4 border-emerald-300 border-t-transparent rounded-full animate-spin"></span>`;
+
+                // Simulate connected state visually after a moment
+                setTimeout(() => {
+                    if (elActive) {
+                        elStatusText.textContent = 'AI Actively Listening...';
+                        elMicBtn.innerHTML = `<i data-lucide='mic' class='w-10 h-10'></i>`;
+                        lucide.createIcons();
+                    }
+                }, 2000);
+
+            } else {
+                // End call
+                for (let b of buttons) {
+                    const ariaLabel = (b.getAttribute('aria-label') || '').toLowerCase();
+                    const title = (b.getAttribute('title') || '').toLowerCase();
+                    // End call buttons usually have explicitly red colors, SVG paths, or specific aria-labels
+                    if (ariaLabel.includes('end') || title.includes('disconnect') || b.innerHTML.includes('<svg') || b.textContent.toLowerCase().includes('end')) {
+                        b.click();
+                    }
+                }
+
+                elActive = false;
+                elStatusText.textContent = 'Call Ended. Tap to Connect Live AI';
+                elMicBtn.classList.replace('bg-emerald-500/20', 'bg-slate-800');
+                elMicBtn.classList.replace('border-emerald-400', 'border-emerald-500/50');
+                elMicBtn.classList.replace('text-emerald-300', 'text-emerald-400');
+                elMicBtn.classList.replace('shadow-[0_0_30px_rgba(16,185,129,0.5)]', 'shadow-[0_0_30px_rgba(16,185,129,0.2)]');
+                elMicBtn.classList.remove('animate-pulse');
+                elMicBtn.innerHTML = `<i data-lucide='sparkles' class='w-10 h-10'></i>`;
+                lucide.createIcons();
+            }
+        };
+
+        // Tab Logic
+        const tabOnline = document.getElementById('tab-online');
+        const tabOffline = document.getElementById('tab-offline');
+        const secOnline = document.getElementById('section-online');
+        const secOffline = document.getElementById('section-offline');
+
+        tabOnline.onclick = () => {
+            secOnline.classList.remove('hidden');
+            secOnline.classList.add('flex');
+            secOffline.classList.add('hidden');
+            secOffline.classList.remove('flex');
+
+            tabOnline.classList.replace('text-slate-400', 'text-emerald-300');
+            tabOnline.classList.add('bg-emerald-500/20');
+            tabOnline.classList.remove('hover:text-slate-200');
+
+            tabOffline.classList.replace('text-emerald-300', 'text-slate-400');
+            tabOffline.classList.remove('bg-emerald-500/20');
+            tabOffline.classList.add('hover:text-slate-200');
+        };
+
+        tabOffline.onclick = () => {
+            secOffline.classList.remove('hidden');
+            secOffline.classList.add('flex');
+            secOnline.classList.add('hidden');
+            secOnline.classList.remove('flex');
+
+            tabOffline.classList.replace('text-slate-400', 'text-emerald-300');
+            tabOffline.classList.add('bg-emerald-500/20');
+            tabOffline.classList.remove('hover:text-slate-200');
+
+            tabOnline.classList.replace('text-emerald-300', 'text-slate-400');
+            tabOnline.classList.remove('bg-emerald-500/20');
+            tabOnline.classList.add('hover:text-slate-200');
+        };
+
+        if (micEl) micEl.onclick = async () => {
+            if (!active) {
+                KS.showLoader('mic');
+                await KS.startVoiceAssistant();
+                KS.hideLoader('mic');
+                active = true;
+                if (vsEl) vsEl.textContent = 'Call connected. Voice in progress...';
+
+                // Styling change for active call
+                micEl.classList.replace('bg-slate-800', 'bg-red-500/20');
+                micEl.classList.replace('border-emerald-500/50', 'border-red-500');
+                micEl.classList.replace('text-emerald-400', 'text-red-400');
+                micEl.classList.replace('shadow-[0_0_30px_rgba(16,185,129,0.2)]', 'shadow-[0_0_30px_rgba(239,68,68,0.4)]');
+                micEl.classList.add('animate-pulse');
+                micEl.innerHTML = `<i data-lucide='phone-off' class='w-10 h-10'></i>`;
+                lucide.createIcons();
+            } else {
+                await KS.stopVoiceAssistant();
+                active = false;
+                if (vsEl) vsEl.textContent = 'Tap to start Vapi Voice Assistant';
+
+                // Revert styling
+                micEl.classList.replace('bg-red-500/20', 'bg-slate-800');
+                micEl.classList.replace('border-red-500', 'border-emerald-500/50');
+                micEl.classList.replace('text-red-400', 'text-emerald-400');
+                micEl.classList.replace('shadow-[0_0_30px_rgba(239,68,68,0.4)]', 'shadow-[0_0_30px_rgba(16,185,129,0.2)]');
+                micEl.classList.remove('animate-pulse');
+                micEl.innerHTML = `<i data-lucide='phone' class='w-10 h-10'></i>`;
+                lucide.createIcons();
+            }
+        };
+
+        if (offlineBtn) offlineBtn.onclick = async () => {
+            KS.showLoader('offline');
+            const r = await KS.triggerOfflineCall('Voice page callback request');
+            KS.hideLoader('offline');
+            alert(r.error ? `Call failed: ${r.error}` : 'Call request sent! You will receive a cellular call shortly.');
+        };
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>
